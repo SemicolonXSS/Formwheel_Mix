@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Formwheel Mix | 랜덤 5게임 챌린지</title><meta name="description" content="랜덤 Formwheel 게임 다섯 가지에 연속 도전!">
+<title>Formwheel Mix 2.0 | 5·10·20게임 챌린지</title><meta name="description" content="장르별 Formwheel 게임 5·10·20개 연속 도전 및 로컬 완주 기록.">
 <link rel="icon" href="https://semicolonxss.github.io/Formwheel/assets/formwheel-favicon.svg" type="image/svg+xml">
 <style>
 :root{font-family:system-ui,-apple-system,"Pretendard",sans-serif;color-scheme:dark;background:#0e1020;color:#f5f6ff}
@@ -36,57 +36,67 @@ label{display:flex;align-items:center;gap:8px;color:#cec9e6}input{accent-color:#
 </style>
 </head>
 <body><main><header><a class="fw-hub-logo" href="https://semicolonxss.github.io/Formwheel/" aria-label="FormWheel 메인으로 이동"><span class="fw-hub-form">Form</span><span class="fw-hub-icon" aria-hidden="true"></span><span class="fw-hub-wheel">Wheel</span></a><strong>🎲 MIX</strong></header>
-<h1>Formwheel <span>Mix</span></h1><p class="sub">랜덤으로 뽑힌 게임 <b>5개</b>를 차례대로 즐겨봐! 중복 없는 라인업, 매번 새로운 조합.</p>
-<section class="panel"><div class="row"><strong id="counter">0 / 5 완료</strong><span id="state">새 도전을 시작해 봐!</span></div>
-<div class="progress" role="progressbar" aria-label="도전 진행률" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0" id="bar"><div class="fill" id="fill"></div></div>
-<div class="row"><button id="shuffle">🎲 새로운 5게임 뽑기</button><button class="secondary" id="reset" hidden>↺ 처음부터</button></div>
-<ol id="games"></ol><div id="finish"><h2>🏆 MIX CLEAR!</h2><p>5개 게임 모두 완료! 다음 조합에도 도전해 보자!</p><button id="again">🎲 다시 섞기</button></div>
-<p class="notice">게임은 새 탭으로 열려. 플레이한 뒤 이 페이지로 돌아와 <b>플레이 완료</b>를 누르면 다음 게임이 열려. 자동 기록 판정이 아닌 직접 확인 방식이야. 진행 상황은 이 브라우저에 저장돼.</p><p id="error" role="alert"></p></section>
-</main><script>
+<style>
+.mix-controls{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:15px 0}.mix-controls label{display:grid;gap:6px}.mix-controls select{font:inherit;background:#302b49;color:#fff;border:1px solid #655983;border-radius:10px;padding:10px;min-height:44px}.mix-summary{display:flex;gap:14px;flex-wrap:wrap;color:#e1d9ff}.mix-summary strong{color:#c4adff}button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #4de3d6;outline-offset:3px}#reset[hidden]{display:none}@media(max-width:500px){.mix-controls{grid-template-columns:1fr}}
+</style><h1>Formwheel <span>Mix 2.0</span></h1><p class="sub">서로 다른 게임을 차례대로 탐험하고 나만의 도전 기록을 완성하세요.</p>
+<section class="panel"><div class="mix-summary"><span>완주 <strong id="mix-clears">0</strong>회</span><span>누적 완료 <strong id="mix-total">0</strong>게임</span><a href="https://semicolonxss.github.io/Formwheel_AQS/">AQS 탐험 업적</a></div><div class="mix-controls"><label>도전 길이<select id="mix-length"><option value="5">5게임 · 짧게</option><option value="10">10게임 · 일반</option><option value="20">20게임 · 마라톤</option></select></label><label>장르<select id="mix-genre"><option value="all">모든 장르</option><option value="action">액션·반응</option><option value="puzzle">퍼즐·두뇌</option><option value="rhythm">리듬·음악</option><option value="creative">창작·전략</option></select></label></div><p class="notice" id="mix-available"></p><div class="row"><button id="shuffle">새 도전 시작</button><button class="secondary" id="reset" hidden>↺ 같은 조합 다시</button></div></section>
+<section class="panel"><div class="row"><strong id="counter">0 / 5 완료</strong><span id="state" role="status">새 도전을 시작해 봐!</span></div><div class="progress" role="progressbar" aria-label="도전 진행률" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0" id="bar"><div class="fill" id="fill"></div></div><ol id="games"></ol><div id="finish"><h2>🏆 MIX CLEAR!</h2><p id="mix-result"></p><button id="again">새 조합 도전</button></div><p class="notice">게임은 새 탭에서 열립니다. 돌아와 직접 완료를 확인하세요. 실제 점수 자동 판정은 아니며 기록은 이 브라우저에 저장됩니다.</p><p id="error" role="status"></p></section></main>
+<script>
 (()=>{'use strict';
+const hub='https://semicolonxss.github.io/';
+const p=(emoji,name,desc,path,genre)=>({emoji,name,desc,url:hub+path,genre});
 const POOL=[
-['⚡','Glitch','규칙이 뒤틀리는 생존','https://semicolonxss.github.io/Formwheel_Glitch/'],
-['🌀','Maze','미로 탈출','https://semicolonxss.github.io/Formwheel_Maze/'],
-['🍳','Cook','요리 도전','https://semicolonxss.github.io/Formwheel_Cook/'],
-['🎯','Reflex','반응속도','https://semicolonxss.github.io/Formwheel_Reflex/'],
-['⏱️','Time','시간 감각','https://semicolonxss.github.io/Formwheel_Time/'],
-['💣','Bomb','폭탄 게임','https://semicolonxss.github.io/Formwheel_Bomb/'],
-['🎲','Risk','운과 전략','https://semicolonxss.github.io/Formwheel_Risk/'],
-['🃏','Fate','카드 심리전','https://semicolonxss.github.io/Formwheel_Fate/'],
-['👑','GCrown','왕관 쟁탈전','https://semicolonxss.github.io/Formwheel_GCrown/'],
-['🎵','Music','리듬 게임','https://semicolonxss.github.io/Formwheel_Music/'],
-['🎹','Piano','피아노 플레이','https://semicolonxss.github.io/Formwheel_Piano/'],
-['🖱️','Clicker','클릭 챌린지','https://semicolonxss.github.io/Formwheel_Clicker/'],
-['🔘','Button','버튼 선택','https://semicolonxss.github.io/Formwheel_Button/'],
-['🕵️','Spy','스파이 찾기','https://semicolonxss.github.io/Formwheel_Spy/'],
-['⚔️','Battle','퀴즈 대결','https://semicolonxss.github.io/Formwheel_Battle/'],
-['🎲','Dice Duel','주사위 배틀','https://semicolonxss.github.io/Formwheel_DiceDuel/'],
-['🔮','Marble','구슬 레이스','https://semicolonxss.github.io/Formwheel_Marble/'],
-['🗺️','Territory','영토 점령','https://semicolonxss.github.io/Formwheel_Territory/']
+p('⚡','Glitch','규칙 변형','Formwheel_Glitch/','puzzle'),
+p('🌀','Maze','미로 탐험','Formwheel_Maze/','puzzle'),
+p('🍳','Cook','요리 시뮬레이션','Formwheel_Cook/','creative'),
+p('🎯','Reflex','반응 속도','Formwheel_Reflex/','action'),
+p('⏱️','Time','시간 감각','Formwheel_Time/','action'),
+p('⏳','Bomb','파티 도전','Formwheel_Bomb/','action'),
+null,null,
+p('👑','GCrown','보드 전략','Formwheel_GCrown/','creative'),
+p('🎵','Music','음악 창작','Formwheel_Music/','rhythm'),
+p('🎹','Piano','음계 연습','Formwheel_Piano/','rhythm'),
+null,
+p('🔘','Button','버튼 판단','Formwheel_Button/','action'),
+p('🕵️','Spy','단어 추리','Formwheel_Spy/','puzzle'),
+p('⚔️','Battle','퀴즈 대결','Formwheel_Battle/','puzzle'),
+null,
+p('🔮','Marble','구슬 레이스','Formwheel_Marble/','action'),
+p('🗺️','Territory','영토 전략','Formwheel_Territory/','creative'),
+p('🧭','Escape','관찰 퍼즐','Formwheel/escape.html','puzzle'),
+p('🌀','Polyrhythm','타일 리듬','Formwheel/polyrhythm.html','rhythm'),
+p('🪐','Dual Orbit','회전 리듬','Formwheel/dual-orbit.html','rhythm'),
+p('🎵','Afterbeat','4레인 리듬','Formwheel/afterbeat.html','rhythm'),
+p('⚡','Pulse','플랫포머','Formwheel/pulse.html','action'),
+p('🌈','Optical Chaos','빛 퍼즐','Formwheel/optical-chaos.html','puzzle'),
+p('🧩','Sudoku','숫자 퍼즐','Formwheel/sudoku.html','puzzle'),
+p('🧱','Grid','격자 퍼즐','Formwheel/grid.html','puzzle'),
+p('🏙️','City Tycoon','도시 건설','Formwheel/tycoon/','creative'),
+p('🏭','Ruletory','공장 설계','Formwheel_Ruletory/','creative'),
+p('🎨','Paint','그림 창작','Formwheel_Paint/','creative'),
+p('🎬','Animation','애니메이션','Formwheel_Animation/','creative'),
+p('🔁','LOOP','음악 루프','Formwheel/loop.html','rhythm'),
+p('⚽','Sports','스포츠 게임','Formwheel/sports/','action'),
+p('🧠','억까 맞추기','반전 퀴즈','Formwheel/eokgga.html','puzzle')
 ];
-const KEY='formwheel-mix-v1';let run=null;
-try{const data=JSON.parse(localStorage.getItem(KEY));if(data&&Array.isArray(data.ids)&&data.ids.length===5&&new Set(data.ids).size===5&&data.ids.every(x=>Number.isInteger(x)&&x>=0&&x<POOL.length)&&Number.isInteger(data.done)&&data.done>=0&&data.done<=5)run=data}catch{}
-const $=id=>document.getElementById(id);
-function persist(){try{localStorage.setItem(KEY,JSON.stringify(run))}catch{}}
-function draw(){
- const done=run?run.done:0;$('counter').textContent=done+' / 5 완료';$('fill').style.width=(done*20)+'%';$('bar').setAttribute('aria-valuenow',done);
- $('reset').hidden=!run;$('shuffle').textContent=run?'🎲 새 조합 뽑기':'🎲 5게임 뽑기';
- $('state').textContent=!run?'준비 완료':done===5?'전부 완료!':(done+1)+'번째 게임 도전 중';
- $('games').replaceChildren();$('finish').style.display=run&&done===5?'block':'none';
- if(!run)return;
- run.ids.forEach((id,i)=>{const [emoji,name,desc,url]=POOL[id],li=document.createElement('li');li.className=i<done?'done':i===done?'current':'';
- const num=document.createElement('span');num.className='num';num.textContent=i<done?'✓':String(i+1);
- const info=document.createElement('div');info.className='info';const strong=document.createElement('strong');strong.textContent=emoji+' '+name;const small=document.createElement('small');small.textContent=desc+' · '+(i<done?'완료':i===done?'지금 플레이':'잠금');info.append(strong,small);li.append(num,info);
- if(i===done){const a=document.createElement('a');a.className='play';a.href=url;a.target='_blank';a.rel='noopener noreferrer';a.textContent='▶ 플레이';li.append(a);
- const b=document.createElement('button');b.className='secondary';b.textContent='✓ 플레이 완료';b.addEventListener('click',()=>{run.done++;persist();draw()});li.append(b)}
- $('games').append(li)});
-}
-function shuffle(){if(run&&run.done<5&&!confirm('현재 도전을 버리고 새로운 5게임을 뽑을까?'))return;
- let ids=POOL.map((_,i)=>i);for(let i=ids.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[ids[i],ids[j]]=[ids[j],ids[i]]}
- run={ids:ids.slice(0,5),done:0};persist();draw()}
-$('shuffle').addEventListener('click',shuffle);$('again').addEventListener('click',shuffle);
-$('reset').addEventListener('click',()=>{if(run&&confirm('같은 조합으로 처음부터 다시 할까?')){run.done=0;persist();draw()}});
-draw();
+const $=id=>document.getElementById(id),KEY='formwheel-mix-v2',LEGACY='formwheel-mix-v1',STATS='formwheel.revival.mix.v1';
+const validIds=POOL.map((v,i)=>v?i:null).filter(i=>i!==null);
+function read(key){try{return JSON.parse(localStorage.getItem(key)||'null')}catch{return null}}
+function put(key,data){try{localStorage.setItem(key,JSON.stringify(data));return true}catch{$('error').textContent='저장 실패: 현재 탭에서만 기록됩니다.';return false}}
+function shuffleList(a){a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const prior=read(STATS);let summary={clears:Number.isSafeInteger(prior?.clears)&&prior.clears>=0?prior.clears:0,total:Number.isSafeInteger(prior?.total)&&prior.total>=0?prior.total:0, best:[5,10,20].includes(prior?.best)?prior.best:0,last:typeof prior?.last==='string'?prior.last:''};
+const token=()=>Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
+function valid(r){return r&&[5,10,20].includes(r.ids?.length)&&new Set(r.ids).size===r.ids.length&&r.ids.every(i=>validIds.includes(i))&&Number.isInteger(r.done)&&r.done>=0&&r.done<=r.ids.length&&typeof r.id==='string'}
+let run=read(KEY);if(!valid(run)){run=null;const old=read(LEGACY);if(old&&Array.isArray(old.ids)&&old.ids.length===5&&new Set(old.ids).size===5&&old.ids.every(i=>Number.isInteger(i)&&i>=0&&i<18)&&Number.isInteger(old.done)&&old.done>=0&&old.done<=5){const unused=validIds.filter(i=>!old.ids.includes(i));run={ids:old.ids.map(i=>POOL[i]?i:unused.shift()),done:old.done,id:token(),legacy:true};put(KEY,run)}}
+function persist(){put(KEY,run)}
+function available(){const g=$('mix-genre').value;return validIds.filter(i=>g==='all'||POOL[i].genre===g)}
+function controls(){const n=available().length;for(const o of $('mix-length').options)o.disabled=Number(o.value)>n;if(Number($('mix-length').value)>n)$('mix-length').value='5';$('shuffle').disabled=n<Number($('mix-length').value);$('again').disabled=$('shuffle').disabled;$('mix-available').textContent='선택 가능한 프로젝트 '+n+'개 · 중복 없이 추첨';}
+function draw(){const done=run?.done||0,n=run?.ids.length||Number($('mix-length').value);$('counter').textContent=done+' / '+n+' 완료';$('fill').style.width=100*done/n+'%';$('bar').setAttribute('aria-valuemax',n);$('bar').setAttribute('aria-valuenow',done);$('reset').hidden=!run;$('state').textContent=!run?'준비 완료':done===n?'전부 완료!':(done+1)+'번째 게임 도전 중';$('games').replaceChildren();$('finish').style.display=run&&done===n?'block':'none';$('mix-result').textContent=n+'개 프로젝트 도전 완료!';$('mix-clears').textContent=summary.clears;$('mix-total').textContent=summary.total;
+if(!run)return;
+run.ids.forEach((id,i)=>{const g=POOL[id],li=document.createElement('li');li.className=i<done?'done':i===done?'current':'';const num=document.createElement('span');num.className='num';num.textContent=i<done?'✓':String(i+1);const info=document.createElement('div');info.className='info';const name=document.createElement('strong');name.textContent=g.emoji+' '+g.name;const desc=document.createElement('small');desc.textContent=g.desc+' · '+(i<done?'완료':i===done?'다음 도전':'대기');info.append(name,desc);li.append(num,info);
+if(i===done){const a=document.createElement('a');a.className='play';a.href=g.url;a.target='_blank';a.rel='noopener noreferrer';a.textContent='▶ 플레이';const b=document.createElement('button');b.className='secondary';b.textContent='✓ 플레이 완료';const runId=run.id;b.onclick=()=>{if(run.id!==runId||run.done!==i)return;b.disabled=true;run.done++;if(!run.legacy){summary.total++;if(run.done===n&&summary.last!==run.id){summary.clears++;summary.best=Math.max(summary.best,n);summary.last=run.id}put(STATS,summary)}persist();draw()};li.append(a,b)}$('games').append(li)});}
+function start(){const ids=available(),n=Number($('mix-length').value);if(ids.length<n)return;if(run&&run.done<run.ids.length&&!confirm('진행 중인 도전을 새 조합으로 바꿀까요?'))return;run={ids:shuffleList(ids).slice(0,n),done:0,id:token()};persist();draw()}
+$('shuffle').onclick=start;$('again').onclick=start;$('reset').onclick=()=>{if(run&&confirm('같은 조합으로 다시 시작할까요?')){run={ids:[...run.ids],done:0,id:token()};persist();draw()}};$('mix-genre').onchange=()=>{controls();if(!run)draw()};$('mix-length').onchange=()=>{controls();if(!run)draw()};if(run)$('mix-length').value=String(run.ids.length);controls();draw();
 })();
 </script>
 <style id="secol-share-style">#secol-share-link{position:fixed;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));z-index:8000;border:1px solid #aab3c4;border-radius:999px;padding:9px 13px;background:#fff;color:#172033;font:600 13px system-ui;box-shadow:0 2px 10px #0002;cursor:pointer}#secol-share-link:focus-visible{outline:3px solid #e87920;outline-offset:3px}#secol-share-status{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}</style>
