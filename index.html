@@ -110,4 +110,12 @@ $('shuffle').onclick=start;$('again').onclick=start;$('reset').onclick=()=>{if(r
 /* Keyboard and touch affordance; no animation or gameplay settings changed. */
 button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid currentColor;outline-offset:3px}button:disabled{cursor:not-allowed}button,a,select{ -webkit-tap-highlight-color:transparent }@media(prefers-reduced-motion:reduce){button,a,select{transition:none;animation:none}}
 </style>
+<style id="fw-grid-hierarchy-20261229">
+
+main{max-width:1120px}main>h1{font-size:clamp(27px,5vw,43px);margin:12px 0 3px}main>p.sub{margin:0 0 8px;font-size:13px}.panel{margin-top:10px}.panel:first-of-type{border-top:3px solid #6748bc}.mix-summary{border-bottom:1px solid #ded6ee;padding-bottom:10px;margin:0 0 10px;line-height:1.5}.mix-controls{gap:8px}.mix-controls label{display:grid;font-size:12px;min-width:0}.mix-controls select{min-height:44px;max-width:100%}.panel .row{gap:8px}.panel #shuffle,.panel #reset{min-height:46px}.panel:nth-of-type(2)>.row{font-variant-numeric:tabular-nums;border-bottom:1px solid #ded6ee;padding-bottom:8px}.panel .progress{height:10px;margin:9px 0 12px}#games{padding-left:0;margin:0;list-style:none}#games li{padding:10px;min-width:0}#games li .play{min-height:44px;display:inline-flex;align-items:center;justify-content:center;font-size:12px}#finish:not([hidden]){border-radius:12px;padding:12px;background:#f0faf4;border:1px solid #bcdbca}
+@media(min-width:780px){main{display:grid;grid-template-columns:minmax(275px,.85fr) minmax(0,1.5fr);gap:8px 13px;align-items:start}main>header,main>h1,main>p.sub{grid-column:1/-1}main>.panel{margin:0}.mix-controls{grid-template-columns:1fr!important}.panel #shuffle{width:100%}}
+@media(max-width:779px){main{padding:10px 10px 45px}.panel{padding:12px}.mix-controls{gap:6px}.panel #shuffle{width:100%}}
+body[data-fw-global-theme] .panel:first-of-type{border-top-color:currentColor}
+
+</style>
 </body></html>
