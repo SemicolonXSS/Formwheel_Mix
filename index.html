@@ -89,7 +89,7 @@ function put(key,data){try{localStorage.setItem(key,JSON.stringify(data));return
 function shuffleList(a){a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 const prior=read(STATS);let summary={clears:Number.isSafeInteger(prior?.clears)&&prior.clears>=0?prior.clears:0,total:Number.isSafeInteger(prior?.total)&&prior.total>=0?prior.total:0, best:[5,10,20].includes(prior?.best)?prior.best:0,last:typeof prior?.last==='string'?prior.last:''};
 const token=()=>Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
-function valid(r){return r&&[5,10,20].includes(r.ids?.length)&&new Set(r.ids).size===r.ids.length&&r.ids.every(i=>validIds.includes(i))&&Number.isInteger(r.done)&&r.done>=0&&r.done<=r.ids.length&&typeof r.id==='string'}
+function valid(r){return r&&Array.isArray(r.ids)&&[5,10,20].includes(r.ids.length)&&new Set(r.ids).size===r.ids.length&&r.ids.every(i=>validIds.includes(i))&&Number.isInteger(r.done)&&r.done>=0&&r.done<=r.ids.length&&typeof r.id==='string'}
 let run=read(KEY);if(!valid(run)){run=null;const old=read(LEGACY);if(old&&Array.isArray(old.ids)&&old.ids.length===5&&new Set(old.ids).size===5&&old.ids.every(i=>Number.isInteger(i)&&i>=0&&i<18)&&Number.isInteger(old.done)&&old.done>=0&&old.done<=5){const unused=validIds.filter(i=>!old.ids.includes(i));run={ids:old.ids.map(i=>POOL[i]?i:unused.shift()),done:old.done,id:token(),legacy:true};put(KEY,run)}}
 function persist(){put(KEY,run)}
 function available(){const g=$('mix-genre').value;return validIds.filter(i=>g==='all'||POOL[i].genre===g)}
